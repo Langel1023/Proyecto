@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ negocio }} — Acceso Administración</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --ink: #1d2420;
+      --muted: #5c6660;
+      --accent: #1d6b52;
+      --accent-soft: #e6f2ed;
+      --warn: #991b1b;
+      --warn-soft: #fee2e2;
+      --border: #dfd9ce;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg); color: var(--ink);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+    }
+    h1 { font-size: 1.35rem; color: var(--accent); margin-bottom: 4px; }
+    small { color: var(--muted); display: block; margin-bottom: 18px; }
+    .msg { padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.9rem; font-weight: 500; }
+    .msg-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid #b5dac9; }
+    .msg-err { background: var(--warn-soft); color: var(--warn); border: 1px solid #fecaca; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+    input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; margin-bottom: 12px; background: #fcfbf8;
+    }
+    button.btn {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      padding: 11px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    button.btn:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <h1>{{ negocio }}</h1>
+    <small>Panel de Administración y Operación · Inicio de sesión</small>
+
+    {% if mensaje %}
+      <div class="msg msg-ok">{{ mensaje }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="msg msg-err">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('admin_login') }}">
+      <label for="adm_user">Usuario</label>
+      <input id="adm_user" name="usuario" type="text" placeholder="admin" required />
+
+      <label for="adm_pass">Contraseña</label>
+      <input id="adm_pass" name="contrasena" type="password" placeholder="••••••••" required />
+
+      <button type="submit" class="btn">Entrar al panel</button>
+    </form>
+  </div>
+</body>
+</html>

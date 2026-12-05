@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ negocio }} — Portal de Cliente</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --ink: #1d2420;
+      --muted: #5c6660;
+      --accent: #1d6b52;
+      --accent-soft: #e6f2ed;
+      --warn: #991b1b;
+      --warn-soft: #fee2e2;
+      --border: #dfd9ce;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding: 24px 16px 60px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .topbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; margin-bottom: 18px;
+    }
+    .topbar h1 { font-size: 1.45rem; color: var(--accent); }
+    .topbar small { color: var(--muted); display: block; margin-top: 2px; }
+    .msg { padding: 13px 16px; border-radius: 12px; margin-bottom: 14px; font-weight: 500; }
+    .msg-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid #b5dac9; }
+    .msg-err { background: var(--warn-soft); color: var(--warn); border: 1px solid #fecaca; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 { font-size: 1.08rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; margin-bottom: 10px; background: #fcfbf8;
+    }
+    button.btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 14px;
+      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+    }
+    button.btn:hover { opacity: 0.92; }
+    .puntos-badge {
+      display: inline-block; background: var(--accent-soft); color: var(--accent);
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 1.05rem; margin-top: 6px;
+    }
+    .code-box {
+      border: 2px dashed var(--accent); background: #f7fbf9; border-radius: 12px;
+      padding: 14px; text-align: center;
+    }
+    .code-val { font-size: 1.3rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>{{ negocio }} — Portal de Cliente</h1>
+      <small>Consulta de puntos y canje de recompensas · Vigencia del código: {{ vigencia_horas }} h</small>
+    </div>
+
+    {% if mensaje %}
+      <div class="msg msg-ok">{{ mensaje }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="msg msg-err">{{ error }}</div>
+    {% endif %}
+
+    <div class="grid">
+      <section class="card">
+        <h2>Mis Puntos</h2>
+        <form method="post" action="{{ url_for('cliente_acceso') }}">
+          <label for="cli_nombre">Nombre</label>
+          <input id="cli_nombre" name="nombre" type="text" placeholder="Tu nombre"
+                 value="{{ nombre_ingresado }}" required />
+
+          <label for="cli_wa">Número de WhatsApp (10 dígitos)</label>
+          <input id="cli_wa" name="whatsapp" type="text" placeholder="8115550101"
+                 value="{{ whatsapp_ingresado }}" required />
+
+          <button type="submit" class="btn">Ver mis puntos</button>
+        </form>
+
+        {% if cliente_portal %}
+          <div style="border-top: 1px solid var(--border); padding-top: 10px;">
+            <p><strong>Cliente:</strong> {{ cliente_portal.nombre }}</p>
+            <div><span class="puntos-badge">Puntos disponibles: {{ cliente_portal.puntos }} pts</span></div>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Canjear Recompensa</h2>
+        {% if cliente_portal %}
+          <form method="post" action="{{ url_for('cliente_generar_qr') }}">
+            <input type="hidden" name="nombre" value="{{ cliente_portal.nombre }}" />
+            <input type="hidden" name="whatsapp" value="{{ cliente_portal.whatsapp }}" />
+            <label for="id_rec_cli">Recompensas disponibles</label>
+            <select id="id_rec_cli" name="id_recompensa">
+              {% for rec in recompensas_activas %}
+                <option value="{{ rec.id_recompensa }}">{{ rec.nombre }} ({{ rec.costo_puntos }} pts)</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn">Canjear y generar código</button>
+          </form>
+
+          {% if qr_generado %}
+            <div class="code-box">
+              <div style="font-size:0.82rem; color:var(--muted);">Código para presentar en sucursal</div>
+              <div class="code-val">{{ qr_generado.codigo }}</div>
+              <div style="font-size:0.86rem;">
+                Puntos descontados: <strong>{{ qr_generado.puntos_reservados }} pts</strong><br />
+                Vigente hasta: <strong>{{ qr_generado.expira_en.strftime('%Y-%m-%d %H:%M:%S') }}</strong>
+              </div>
+            </div>
+          {% endif %}
+        {% else %}
+          <p style="color:var(--muted); font-size:0.92rem;">
+            Ingresa tu nombre y número de WhatsApp para consultar tus puntos y canjear una recompensa.
+          </p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</body>
+</html>

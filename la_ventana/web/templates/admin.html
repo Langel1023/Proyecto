@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ negocio }} — Administración</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --ink: #1d2420;
+      --muted: #5c6660;
+      --accent: #1d6b52;
+      --accent-soft: #e6f2ed;
+      --warn: #991b1b;
+      --warn-soft: #fee2e2;
+      --border: #dfd9ce;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding: 24px 16px 60px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar h1 { font-size: 1.45rem; color: var(--accent); }
+    .topbar small { color: var(--muted); display: block; margin-top: 2px; }
+    .msg { padding: 13px 16px; border-radius: 12px; margin-bottom: 14px; font-weight: 500; }
+    .msg-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid #b5dac9; }
+    .msg-err { background: var(--warn-soft); color: var(--warn); border: 1px solid #fecaca; }
+    .msg-nota {
+      background: #f8fafc; border-left: 4px solid var(--accent); border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 0.92rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 { font-size: 1.08rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; margin-bottom: 10px; background: #fcfbf8;
+    }
+    button.btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 14px;
+      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+    }
+    button.btn:hover { opacity: 0.92; }
+    button.btn-dark { background: #334155; }
+    button.btn-del { background: #991b1b; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi { background: var(--bg); padding: 11px; border-radius: 12px; }
+    .kpi span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .kpi strong { font-size: 1.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 7px 5px; border-bottom: 1px solid var(--border); }
+    ul.lista-simple { padding-left: 18px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 5px; }
+    .detalle-box { background: var(--bg); padding: 12px; border-radius: 12px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>{{ negocio }} — Panel Administrativo</h1>
+        <small>Sesión: {{ usuario_admin }} · Tasa: {{ tasa }} pts/$ · Vigencia: {{ vigencia_horas }} h</small>
+      </div>
+      <form method="post" action="{{ url_for('admin_logout') }}" style="margin:0;">
+        <button type="submit" class="btn btn-dark">Cerrar sesión</button>
+      </form>
+    </div>
+
+    {% if mensaje %}
+      <div class="msg msg-ok">{{ mensaje }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="msg msg-err">{{ error }}</div>
+    {% endif %}
+    {% if notificacion_previa %}
+      <div class="msg-nota">{{ notificacion_previa }}</div>
+    {% endif %}
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Kiosco: Registrar Cliente</h2>
+        <form method="post" action="{{ url_for('admin_registrar_cliente') }}">
+          <label for="adm_reg_nom">Nombre del cliente</label>
+          <input id="adm_reg_nom" name="nombre" type="text" placeholder="Nombre completo" required />
+          <label for="adm_reg_wa">WhatsApp (10 dígitos)</label>
+          <input id="adm_reg_wa" name="whatsapp" type="text" placeholder="8115550101" required />
+          <button type="submit" class="btn">Registrar cliente</button>
+        </form>
+
+        <h2 style="margin-top:6px;">2. Caja: Registrar Compra</h2>
+        <form method="post" action="{{ url_for('admin_registrar_compra') }}">
+          <label for="adm_comp_wa">WhatsApp del cliente (10 dígitos)</label>
+          <input id="adm_comp_wa" name="whatsapp" type="text" placeholder="8115550101" required />
+          <label for="adm_comp_monto">Monto de la compra ($)</label>
+          <input id="adm_comp_monto" name="monto" type="number" step="0.01" min="0.01" placeholder="250" required />
+          <button type="submit" class="btn">Registrar compra y sumar puntos</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>3. Sucursal: Validar Código de Canje</h2>
+        <form method="post" action="{{ url_for('admin_validar_qr') }}">
+          <label for="adm_qr_cod">Código a validar</label>
+          <input id="adm_qr_cod" name="codigo_qr" type="text" placeholder="LV-123AE153" required />
+          <button type="submit" class="btn">Validar código</button>
+        </form>
+
+        <h2 style="margin-top:6px;">4. Catálogo y CSV Histórico</h2>
+        <form method="post" action="{{ url_for('admin_importar_csv') }}">
+          <button type="submit" class="btn btn-dark" style="width:100%;">Importar clientes desde CSV</button>
+        </form>
+
+        <form method="post" action="{{ url_for('admin_crear_recompensa') }}" style="margin-top:8px;">
+          <label for="adm_rec_nom">Nueva recompensa</label>
+          <input id="adm_rec_nom" name="nombre_recompensa" type="text" placeholder="Galleta artesanal" required />
+          <label for="adm_rec_cos">Costo en puntos</label>
+          <input id="adm_rec_cos" name="costo_puntos" type="number" min="1" placeholder="70" required />
+          <button type="submit" class="btn">Crear recompensa</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Recompensa</th>
+              <th>Pts</th>
+              <th>Estado</th>
+              <th>Estado</th>
+              <th>Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recompensas_todas %}
+              <tr>
+                <td>{{ r.nombre }}</td>
+                <td>{{ r.costo_puntos }}</td>
+                <td>{{ 'Activa' if r.activa else 'Inactiva' }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('admin_toggle_recompensa', id_rec=r.id_recompensa) }}" style="margin:0;">
+                    <input type="hidden" name="activa_actual" value="{{ '1' if r.activa else '0' }}" />
+                    <button type="submit" class="btn" style="padding:5px 8px; font-size:0.76rem;">
+                      {{ 'Desactivar' if r.activa else 'Activar' }}
+                    </button>
+                  </form>
+                </td>
+                <td>
+                  <form method="post"
+                        action="{{ url_for('admin_eliminar_recompensa', id_rec=r.id_recompensa) }}"
+                        style="margin:0;"
+                        onsubmit="return confirm('¿Eliminar la recompensa {{ r.nombre }}?');">
+                    <button type="submit" class="btn btn-del" style="padding:5px 8px; font-size:0.76rem;">
+                      Eliminar
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>5. Reportes y Consulta de Cliente</h2>
+        <p style="font-size:0.8rem; color:var(--muted);">Permisos: {{ permisos_admin }}</p>
+        <div class="kpis">
+          <div class="kpi"><span>Puntos emitidos</span><strong>{{ emitidos }}</strong></div>
+          <div class="kpi"><span>Puntos redimidos</span><strong>{{ redimidos }}</strong></div>
+          <div class="kpi"><span>Puntos reintegrados</span><strong>{{ reintegrados }}</strong></div>
+          <div class="kpi"><span>Balance neto</span><strong>{{ balance_neto }}</strong></div>
+        </div>
+
+        <strong style="font-size:0.9rem;">Ranking de recompensas canjeadas:</strong>
+        <ul class="lista-simple">
+          {% for item in ranking %}
+            <li>{{ item.recompensa }}: {{ item.total_canjes }} canjes ({{ item.puntos_canjeados }} pts)</li>
+          {% endfor %}
+        </ul>
+
+        <form method="get" action="{{ url_for('panel_admin') }}" style="margin-top:6px;">
+          <label for="buscar_cli_q">Buscar cliente por nombre o WhatsApp</label>
+          <input id="buscar_cli_q" name="q" type="text" placeholder="Ej. Ana o 8115550101" value="{{ termino_busqueda }}" />
+          <button type="submit" class="btn btn-dark">Buscar cliente</button>
+        </form>
+
+        {% if resultados_busqueda and not cliente_detalle %}
+          <div class="detalle-box">
+            <strong>Coincidencias ({{ resultados_busqueda|length }}):</strong>
+            <ul class="lista-simple" style="margin-top:6px;">
+              {% for c in resultados_busqueda %}
+                <li>
+                  <a href="{{ url_for('panel_admin', q=c.whatsapp) }}">{{ c.nombre }}</a> ({{ c.whatsapp }}) — {{ c.puntos }} pts
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if cliente_detalle %}
+          <div class="detalle-box">
+            <p><strong>Cliente:</strong> {{ cliente_detalle.nombre }}</p>
+            <p><strong>WhatsApp:</strong> {{ cliente_detalle.whatsapp }}</p>
+            <p><strong>Saldo actual:</strong> {{ cliente_detalle.puntos }} pts</p>
+          </div>
+          {% if historial_cliente %}
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Tipo</th><th>Pts</th><th>Detalle</th></tr>
+              </thead>
+              <tbody>
+                {% for mov in historial_cliente %}
+                  <tr>
+                    <td>{{ mov.fecha }}</td>
+                    <td>{{ mov.tipo }}</td>
+                    <td>{{ mov.delta_puntos }}</td>
+                    <td>{{ mov.detalle }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p style="font-size:0.85rem; color:var(--muted);">Sin movimientos registrados para este cliente.</p>
+          {% endif %}
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</body>
+</html>

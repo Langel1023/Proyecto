@@ -1,0 +1,13 @@
+[negocio]
+nombre = "La Ventana"
+tasa_puntos_por_peso = 0.10
+vigencia_qr_horas = 24
+umbral_cliente_frecuente = 5
+
+[notificaciones]
+plantilla_compra = "Hola {nombre}, sumaste {puntos_ganados} pts en {negocio}. Saldo actual: {saldo} pts."
+plantilla_reintegro = "Hola {nombre}, tu código {codigo} venció; te reintegramos {puntos} pts. Saldo actual: {saldo} pts."
+
+[admin]
+usuario = "admin"
+contrasena = "ventana123"
